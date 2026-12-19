@@ -3,573 +3,680 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chapman AI — Đếm Mẫu & Ước Lượng Quần Thể</title>
+  <title>Chapman AI — Hệ Thống Đếm &amp; Ước Lượng Mẫu</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
-    * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #0b1120;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
     }
+
     .container {
-      max-width: 1060px;
+      width: 100%;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 12px;
+      overflow-x: hidden;
     }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 1.5rem;
-    }
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 20px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 16px;
-    }
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      color: var(--accent);
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    input[type="file"] {
-      max-width: 100%;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-    .slider-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--card-2);
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.88rem;
-    }
-    button {
-      background: var(--accent);
-      color: #062033;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    button:hover:not(:disabled) { filter: brightness(1.08); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.secondary {
-      background: #334155;
-      color: var(--text);
-      font-weight: 600;
-    }
-    button.success {
-      background: var(--accent-2);
-      color: #052e16;
-    }
-    .canvas-wrap {
-      position: relative;
-      background: var(--card-2);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      min-height: 260px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    canvas {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-    .placeholder {
-      color: var(--muted);
-      font-size: 0.9rem;
-      padding: 24px;
-      text-align: center;
-    }
-    .status {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: var(--muted);
-      min-height: 20px;
-    }
-    .count-panel {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+
+    .header {
       margin-bottom: 14px;
     }
-    .stat-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+
+    .header h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.25rem;
+      line-height: 1.3;
+      color: #f8fafc;
+      word-break: break-word;
     }
-    .stat-label { font-size: 0.78rem; color: var(--muted); }
-    .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
-    .adjust-row {
+
+    .header p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      word-break: break-word;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 100%;
+      background-color: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .file-input {
+      flex: 1 1 180px;
+      min-width: 0;
+      max-width: 100%;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .conf-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 1 auto;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .conf-box input[type="range"] {
+      width: 86px;
+      max-width: 100%;
+      accent-color: #38bdf8;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+      background-color: #2563eb;
+      max-width: 100%;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background-color: #16a34a;
+    }
+
+    .btn-green:hover {
+      background-color: #15803d;
+    }
+
+    .btn-muted {
+      background-color: #334155;
+      color: #f1f5f9;
+    }
+
+    .btn-muted:hover {
+      background-color: #475569;
+    }
+
+    .btn-cyan {
+      background-color: #0284c7;
+      width: 100%;
+    }
+
+    .btn-cyan:hover {
+      background-color: #0369a1;
+    }
+
+    /* Khung ảnh và canvas khớp kích thước chuẩn, không tràn ngang */
+    .stage-wrapper {
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    .canvas-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      line-height: 0;
+    }
+
+    .canvas-stage img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+
+    .canvas-stage canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .status-text {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      word-break: break-word;
+    }
+
+    .error-text {
+      color: #f87171;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .stat-box {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .stepper-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
-      background: var(--card-2);
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
     }
-    .stepper {
+
+    .stepper-controls {
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .stepper button {
-      padding: 5px 11px;
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
       font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .chapman-form {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
+
+    .stepper-num {
+      min-width: 42px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #f8fafc;
     }
-    .chapman-form label {
+
+    .field-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      min-width: 0;
     }
-    .chapman-form input {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
+
+    .field-group label {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .field-group input {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px 10px;
       border-radius: 7px;
-      padding: 7px 8px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #f8fafc;
       font-size: 0.9rem;
     }
+
     .result-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      margin-top: 10px;
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
       font-size: 0.88rem;
+      word-break: break-word;
     }
-    .samples-list {
-      margin-top: 12px;
-      font-size: 0.85rem;
+
+    .result-box p {
+      margin: 4px 0;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 0.85rem;
+
+    .repeat-info {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-top: 6px;
+      word-break: break-word;
     }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 7px 6px;
-      text-align: left;
-    }
-    th { color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Chapman AI — Hệ Thống Đếm & Ước Lượng Mẫu</h1>
-    <div class="subtitle">
-      Khung nhìn PVC (35 × 18 × 20 cm) • Bể thử nghiệm (60 × 40 × 40 cm) • Lặp lại k = 5
+    <div class="header">
+      <h1>Chapman AI — Hệ Thống Đếm &amp; Ước Lượng Mẫu</h1>
+      <p>Khung nhìn PVC (35 × 18 × 20 cm) · Bể thử nghiệm (60 × 40 × 40 cm) · Lặp lại k = 5</p>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <h2>1. Ảnh Nhận Diện & Bounding Box</h2>
-        <div class="controls">
-          <input type="file" id="fileInput" accept="image/*" />
-          <div class="slider-box">
-            <label for="confSlider">Conf:</label>
-            <input type="range" id="confSlider" min="0.15" max="0.85" step="0.05" value="0.35" />
-            <span id="confValue">0.35</span>
-          </div>
-          <button id="detectBtn" disabled>Nhận diện</button>
+    <!-- 1. Ảnh Nhận Diện & Bounding Box -->
+    <div class="card">
+      <h2 class="card-title">1. Ảnh Nhận Diện &amp; Bounding Box</h2>
+      <div class="controls-row">
+        <input id="fileInput" class="file-input" type="file" accept="image/*" />
+        <div class="conf-box">
+          <span>Conf:</span>
+          <input id="confRange" type="range" min="0.05" max="0.95" step="0.05" value="0.35" />
+          <strong id="confValue">0.35</strong>
         </div>
-
-        <div class="canvas-wrap">
-          <div id="placeholder" class="placeholder">
-            Chọn ảnh mẫu (đã chụp qua khung PVC) để nén nhẹ và gửi tới <code>/api/detect</code>.
-          </div>
-          <canvas id="viewCanvas" style="display:none;"></canvas>
-        </div>
-        <div id="statusText" class="status">Sẵn sàng.</div>
+        <button id="detectBtn" class="btn" type="button">Nhận diện</button>
       </div>
 
-      <div class="card">
-        <h2>2. Kết Quả Đếm & Thống Kê</h2>
-
-        <div class="count-panel">
-          <div class="stat-box">
-            <div class="stat-label">Tổng đối tượng máy đếm</div>
-            <div class="stat-val" id="autoCount">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Chi tiết lớp (nếu có)</div>
-            <div class="stat-val" id="classBreakdown" style="font-size:0.9rem; font-weight:600;">—</div>
-          </div>
+      <div class="stage-wrapper">
+        <div id="canvasStage" class="canvas-stage">
+          <img id="previewImg" alt="Ảnh mẫu" style="display: none;" />
+          <canvas id="overlayCanvas"></canvas>
         </div>
-
-        <div class="adjust-row">
-          <div>
-            <div style="font-size:0.85rem; font-weight:700;">Số lượng chốt (có thể sửa tay)</div>
-            <div style="font-size:0.76rem; color:var(--muted);">Dùng để kiểm chứng hoặc ghi nhận mẫu</div>
-          </div>
-          <div class="stepper">
-            <button type="button" class="secondary" id="minusBtn">−</button>
-            <span id="finalCount" style="min-width:34px; text-align:center; font-weight:800; font-size:1.1rem;">0</span>
-            <button type="button" class="secondary" id="plusBtn">+</button>
-          </div>
-        </div>
-
-        <div class="controls">
-          <button type="button" class="success" id="addSampleBtn">Lưu mẫu lặp (tối đa k = 5)</button>
-          <button type="button" class="secondary" id="clearSamplesBtn">Xóa mẫu</button>
-        </div>
-
-        <div class="samples-list">
-          <div><strong>Chuỗi mẫu lặp (k = <span id="kCount">0</span>/5):</strong> <span id="sampleListText">Chưa có</span></div>
-          <div id="repeatStats" style="color:var(--muted); margin-top:4px;"></div>
-        </div>
-
-        <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
-
-        <h2>3. Ước Lượng Chapman & Sai Số Chuẩn</h2>
-        <div class="chapman-form">
-          <label>
-            M (Đã đánh dấu)
-            <input type="number" id="mInput" min="1" placeholder="VD: 30" />
-          </label>
-          <label>
-            n (Mẫu bắt lại)
-            <input type="number" id="nInput" min="1" placeholder="VD: 25" />
-          </label>
-          <label>
-            m (Đánh dấu bắt lại)
-            <input type="number" id="smallMInput" min="0" placeholder="VD: 8" />
-          </label>
-        </div>
-        <button type="button" id="calcChapmanBtn" style="width:100%; margin-bottom:10px;">Tính Chapman & SE</button>
-        <div id="chapmanResult" class="result-box">
-          Nhập đủ <strong>M</strong>, <strong>n</strong>, và <strong>m</strong> (có thể bấm "Lấy n từ số chốt" bên dưới).
-        </div>
-        <button type="button" class="secondary" id="useFinalAsNBtn" style="width:100%; margin-top:8px;">
-          Dùng "Số lượng chốt" làm n
-        </button>
       </div>
+      <div id="statusText" class="status-text">Chọn ảnh mẫu (chụp qua khung PVC) rồi bấm Nhận diện.</div>
     </div>
 
-    <div class="card" style="margin-top:16px;">
-      <h2>4. Danh Sách Khung Phát Hiện (Predictions)</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Nhãn (Class)</th>
-            <th>Confidence</th>
-            <th>Tọa độ (x, y, w, h)</th>
-          </tr>
-        </thead>
-        <tbody id="predTableBody">
-          <tr><td colspan="4" style="color:var(--muted);">Chưa có dữ liệu nhận diện.</td></tr>
-        </tbody>
-      </table>
+    <!-- 2. Kết Quả Đếm & Thống Kê -->
+    <div class="card">
+      <h2 class="card-title">2. Kết Quả Đếm &amp; Thống Kê</h2>
+      <div class="grid-2">
+        <div class="stat-box">
+          <div class="stat-label">Tổng đối tượng máy đếm</div>
+          <div id="totalCountVal" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Chi tiết lớp (xanh / vàng)</div>
+          <div id="classDetailVal" class="stat-value">xanh: 0, vàng: 0</div>
+        </div>
+      </div>
+
+      <div class="stepper-row">
+        <div>
+          <div style="font-size: 0.88rem; font-weight: 600; color: #f1f5f9;">Số lượng chốt (có thể sửa tay)</div>
+          <div style="font-size: 0.78rem; color: #94a3b8;">Dùng để kiểm chứng hoặc ghi nhận mẫu</div>
+        </div>
+        <div class="stepper-controls">
+          <button id="minusBtn" class="stepper-btn" type="button">-</button>
+          <span id="confirmedCountVal" class="stepper-num">0</span>
+          <button id="plusBtn" class="stepper-btn" type="button">+</button>
+        </div>
+      </div>
+
+      <div class="controls-row" style="margin-bottom: 4px;">
+        <button id="saveSampleBtn" class="btn btn-green" type="button">Lưu mẫu lặp (tối đa k = 5)</button>
+        <button id="clearSampleBtn" class="btn btn-muted" type="button">Xóa mẫu</button>
+      </div>
+      <div id="repeatChainText" class="repeat-info">Chuỗi mẫu lặp (k = 0/5): Chưa có</div>
+    </div>
+
+    <!-- 3. Ước Lượng Chapman & Sai Số Chuẩn -->
+    <div class="card">
+      <h2 class="card-title">3. Ước Lượng Chapman &amp; Sai Số Chuẩn</h2>
+      <div class="grid-3">
+        <div class="field-group">
+          <label for="inputM">M (Đã đánh dấu)</label>
+          <input id="inputM" type="number" min="0" step="1" placeholder="VD: 40" />
+        </div>
+        <div class="field-group">
+          <label for="inputN">n (Mẫu bắt lại)</label>
+          <input id="inputN" type="number" min="0" step="1" placeholder="Tự nhập sau đếm" />
+        </div>
+        <div class="field-group">
+          <label for="inputm">m (Đánh dấu bắt lại)</label>
+          <input id="inputm" type="number" min="0" step="1" placeholder="Tự nhập lớp vàng" />
+        </div>
+      </div>
+
+      <button id="calcBtn" class="btn btn-cyan" type="button">Tính Chapman &amp; SE</button>
+
+      <div id="chapmanResult" class="result-box">
+        <p><strong>Ước lượng quần thể (N̂ Chapman):</strong> —</p>
+        <p><strong>Sai số chuẩn (SE):</strong> —</p>
+        <p><strong>Khoảng tin cậy gần đúng (±1.96 × SE):</strong> —</p>
+      </div>
     </div>
   </div>
 
   <script>
-    const fileInput = document.getElementById("fileInput");
-    const confSlider = document.getElementById("confSlider");
-    const confValue = document.getElementById("confValue");
-    const detectBtn = document.getElementById("detectBtn");
-    const viewCanvas = document.getElementById("viewCanvas");
-    const placeholder = document.getElementById("placeholder");
-    const statusText = document.getElementById("statusText");
-    const autoCountEl = document.getElementById("autoCount");
-    const finalCountEl = document.getElementById("finalCount");
-    const classBreakdownEl = document.getElementById("classBreakdown");
-    const predTableBody = document.getElementById("predTableBody");
+    const fileInput = document.getElementById('fileInput');
+    const confRange = document.getElementById('confRange');
+    const confValue = document.getElementById('confValue');
+    const detectBtn = document.getElementById('detectBtn');
+    const previewImg = document.getElementById('previewImg');
+    const overlayCanvas = document.getElementById('overlayCanvas');
+    const statusText = document.getElementById('statusText');
 
-    const minusBtn = document.getElementById("minusBtn");
-    const plusBtn = document.getElementById("plusBtn");
-    const addSampleBtn = document.getElementById("addSampleBtn");
-    const clearSamplesBtn = document.getElementById("clearSamplesBtn");
-    const kCountEl = document.getElementById("kCount");
-    const sampleListText = document.getElementById("sampleListText");
-    const repeatStatsEl = document.getElementById("repeatStats");
+    const totalCountVal = document.getElementById('totalCountVal');
+    const classDetailVal = document.getElementById('classDetailVal');
+    const confirmedCountVal = document.getElementById('confirmedCountVal');
+    const minusBtn = document.getElementById('minusBtn');
+    const plusBtn = document.getElementById('plusBtn');
+    const saveSampleBtn = document.getElementById('saveSampleBtn');
+    const clearSampleBtn = document.getElementById('clearSampleBtn');
+    const repeatChainText = document.getElementById('repeatChainText');
 
-    const mInput = document.getElementById("mInput");
-    const nInput = document.getElementById("nInput");
-    const smallMInput = document.getElementById("smallMInput");
-    const calcChapmanBtn = document.getElementById("calcChapmanBtn");
-    const chapmanResult = document.getElementById("chapmanResult");
-    const useFinalAsNBtn = document.getElementById("useFinalAsNBtn");
+    const inputM = document.getElementById('inputM');
+    const inputN = document.getElementById('inputN');
+    const inputm = document.getElementById('inputm');
+    const calcBtn = document.getElementById('calcBtn');
+    const chapmanResult = document.getElementById('chapmanResult');
 
-    let loadedImg = null;
-    let compressedDataUrl = null;
-    let lastPredictions = [];
-    let finalCount = 0;
-    let repeatedSamples = [];
+    let currentPredictions = [];
+    let currentImageSize = { width: 0, height: 0 };
+    let confirmedCount = 0;
+    let savedSamples = [];
 
-    confSlider.addEventListener("input", () => {
-      confValue.textContent = Number(confSlider.value).toFixed(2);
-      if (loadedImg && lastPredictions.length > 0) {
-        renderDetections(lastPredictions);
+    function normalizeClassName(rawClass) {
+      const s = String(rawClass || '').toLowerCase().trim();
+      if (s.includes('vang') || s.includes('yellow') || s.includes('mark')) {
+        return 'vàng';
       }
+      if (s.includes('xanh') || s.includes('blue') || s.includes('green')) {
+        return 'xanh';
+      }
+      return s || 'xanh';
+    }
+
+    function syncCanvasAndDraw() {
+      if (!previewImg.src || previewImg.style.display === 'none') return;
+
+      const rect = previewImg.getBoundingClientRect();
+      const displayW = Math.round(rect.width);
+      const displayH = Math.round(rect.height);
+      if (displayW <= 0 || displayH <= 0) return;
+
+      overlayCanvas.width = displayW;
+      overlayCanvas.height = displayH;
+      overlayCanvas.style.width = displayW + 'px';
+      overlayCanvas.style.height = displayH + 'px';
+
+      const ctx = overlayCanvas.getContext('2d');
+      ctx.clearRect(0, 0, displayW, displayH);
+
+      if (!currentPredictions.length) return;
+
+      const srcW = currentImageSize.width || previewImg.naturalWidth || displayW;
+      const srcH = currentImageSize.height || previewImg.naturalHeight || displayH;
+      const scaleX = displayW / srcW;
+      const scaleY = displayH / srcH;
+
+      currentPredictions.forEach((p) => {
+        const label = normalizeClassName(p.class);
+        const w = (p.width || 0) * scaleX;
+        const h = (p.height || 0) * scaleY;
+        const x = ((p.x || 0) - (p.width || 0) / 2) * scaleX;
+        const y = ((p.y || 0) - (p.height || 0) / 2) * scaleY;
+
+        const color = label === 'vàng' ? '#facc15' : '#38bdf8';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+
+        const confPct = typeof p.confidence === 'number' ? Math.round(p.confidence * 100) + '%' : '';
+        const text = `${label} ${confPct}`.trim();
+        ctx.font = 'bold 11px sans-serif';
+        const textY = y > 14 ? y - 3 : y + h + 11;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+        ctx.fillRect(x, textY - 10, ctx.measureText(text).width + 6, 13);
+        ctx.fillStyle = color;
+        ctx.fillText(text, x + 3, textY);
+      });
+    }
+
+    function applyCountsAndAutoFillChapman(predictions, apiImageMeta) {
+      currentPredictions = Array.isArray(predictions) ? predictions : [];
+      if (apiImageMeta && apiImageMeta.width && apiImageMeta.height) {
+        currentImageSize = { width: apiImageMeta.width, height: apiImageMeta.height };
+      } else if (previewImg.naturalWidth && previewImg.naturalHeight) {
+        currentImageSize = { width: previewImg.naturalWidth, height: previewImg.naturalHeight };
+      }
+
+      let xanhCount = 0;
+      let vangCount = 0;
+      currentPredictions.forEach((p) => {
+        if (normalizeClassName(p.class) === 'vàng') {
+          vangCount += 1;
+        } else {
+          xanhCount += 1;
+        }
+      });
+
+      const total = currentPredictions.length;
+      totalCountVal.textContent = String(total);
+      classDetailVal.textContent = `xanh: ${xanhCount}, vàng: ${vangCount}`;
+
+      confirmedCount = total;
+      confirmedCountVal.textContent = String(confirmedCount);
+
+      // Tự động điền n và m vào mục 3
+      inputN.value = String(total);
+      inputm.value = String(vangCount);
+
+      syncCanvasAndDraw();
+
+      // Nếu M đã có giá trị hợp lệ thì tự tính luôn
+      if (Number(inputM.value) > 0 && total > 0) {
+        calculateChapman();
+      }
+    }
+
+    function calculateChapman() {
+      const M = Number(inputM.value);
+      const n = Number(inputN.value);
+      const m = Number(inputm.value);
+
+      if (!Number.isFinite(M) || !Number.isFinite(n) || !Number.isFinite(m) || M <= 0 || n <= 0 || m < 0) {
+        chapmanResult.innerHTML = `
+          <p class="error-text">Vui lòng kiểm tra lại M (&gt; 0), n (&gt; 0) và m (≥ 0).</p>
+        `;
+        return;
+      }
+
+      const nHat = ((M + 1) * (n + 1)) / (m + 1) - 1;
+      const se = Math.sqrt(((M + 1) * (n + 1) * (M - m) * (n - m)) / (Math.pow(m + 1, 2) * (m + 2)));
+      const ciLow = Math.max(0, nHat - 1.96 * se);
+      const ciHigh = nHat + 1.96 * se;
+
+      chapmanResult.innerHTML = `
+        <p><strong>Ước lượng quần thể (N̂ Chapman):</strong> ${nHat.toFixed(2)} (làm tròn: <strong>${Math.round(nHat)}</strong>)</p>
+        <p><strong>Sai số chuẩn (SE):</strong> ${Number.isFinite(se) ? se.toFixed(2) : '—'}</p>
+        <p><strong>Khoảng tin cậy gần đúng (±1.96 × SE):</strong> ${Number.isFinite(se) ? `${ciLow.toFixed(1)} – ${ciHigh.toFixed(1)}` : '—'}</p>
+      `;
+    }
+
+    function renderSavedSamples() {
+      if (!savedSamples.length) {
+        repeatChainText.textContent = 'Chuỗi mẫu lặp (k = 0/5): Chưa có';
+        return;
+      }
+      const listStr = savedSamples.map((val, idx) => `#${idx + 1}: ${val}`).join(', ');
+      const avg = (savedSamples.reduce((a, b) => a + b, 0) / savedSamples.length).toFixed(2);
+      repeatChainText.textContent = `Chuỗi mẫu lặp (k = ${savedSamples.length}/5): ${listStr} | TB: ${avg}`;
+    }
+
+    confRange.addEventListener('input', () => {
+      confValue.textContent = Number(confRange.value).toFixed(2);
     });
 
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
       if (!file) return;
+
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          loadedImg = img;
-          compressedDataUrl = compressImage(img, 1024, 0.85);
-          drawBaseImage();
-          detectBtn.disabled = false;
-          statusText.textContent = `Đã tải ảnh gốc (${img.width}×${img.height}) và nén sẵn để gửi nhanh.`;
+      reader.onload = (e) => {
+        previewImg.onload = () => {
+          currentImageSize = {
+            width: previewImg.naturalWidth,
+            height: previewImg.naturalHeight
+          };
+          currentPredictions = [];
+          syncCanvasAndDraw();
+          statusText.className = 'status-text';
+          statusText.textContent = `Đã tải ảnh (${previewImg.naturalWidth}×${previewImg.naturalHeight}). Bấm Nhận diện để đếm.`;
         };
-        img.src = ev.target.result;
+        previewImg.style.display = 'block';
+        previewImg.src = e.target.result;
       };
       reader.readAsDataURL(file);
     });
 
-    function compressImage(img, maxSide, quality) {
-      let { width, height } = img;
-      if (width > maxSide || height > maxSide) {
-        if (width >= height) {
-          height = Math.round((height * maxSide) / width);
-          width = maxSide;
-        } else {
-          width = Math.round((width * maxSide) / height);
-          height = maxSide;
-        }
+    detectBtn.addEventListener('click', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        statusText.className = 'status-text error-text';
+        statusText.textContent = 'Vui lòng chọn ảnh trước khi bấm Nhận diện.';
+        return;
       }
-      const off = document.createElement("canvas");
-      off.width = width;
-      off.height = height;
-      const octx = off.getContext("2d");
-      octx.drawImage(img, 0, 0, width, height);
-      return off.toDataURL("image/jpeg", quality);
-    }
 
-    function drawBaseImage() {
-      if (!loadedImg) return;
-      viewCanvas.width = loadedImg.width;
-      viewCanvas.height = loadedImg.height;
-      const ctx = viewCanvas.getContext("2d");
-      ctx.drawImage(loadedImg, 0, 0);
-      placeholder.style.display = "none";
-      viewCanvas.style.display = "block";
-    }
-
-    function getFilteredPredictions() {
-      const thresh = Number(confSlider.value);
-      return (lastPredictions || []).filter((p) => (p.confidence ?? 0) >= thresh);
-    }
-
-    function renderDetections(preds) {
-      drawBaseImage();
-      const ctx = viewCanvas.getContext("2d");
-      const filtered = getFilteredPredictions();
-
-      const palette = ["#22c55e", "#38bdf8", "#f59e0b", "#a855f7", "#ec4899"];
-      const classMap = {};
-
-      filtered.forEach((p, idx) => {
-        const cls = p.class || "object";
-        classMap[cls] = (classMap[cls] || 0) + 1;
-        const color = palette[idx % palette.length];
-
-        const x = p.x - p.width / 2;
-        const y = p.y - p.height / 2;
-
-        ctx.strokeStyle = color;
-        ctx.lineWidth = Math.max(2, Math.round(viewCanvas.width / 350));
-        ctx.strokeRect(x, y, p.width, p.height);
-
-        const label = `${cls} ${((p.confidence ?? 0) * 100).toFixed(0)}%`;
-        ctx.font = `bold ${Math.max(12, Math.round(viewCanvas.width / 65))}px sans-serif`;
-        const textW = ctx.measureText(label).width + 8;
-        const textH = Math.max(18, Math.round(viewCanvas.width / 45));
-        const labelY = y > textH ? y - textH : y + 2;
-
-        ctx.fillStyle = color;
-        ctx.fillRect(x, labelY, textW, textH);
-        ctx.fillStyle = "#04131c";
-        ctx.fillText(label, x + 4, labelY + textH - 5);
-      });
-
-      autoCountEl.textContent = filtered.length;
-      finalCount = filtered.length;
-      finalCountEl.textContent = finalCount;
-
-      const entries = Object.entries(classMap);
-      classBreakdownEl.textContent = entries.length
-        ? entries.map(([k, v]) => `${k}: ${v}`).join(", ")
-        : "0 đối tượng";
-
-      if (!filtered.length) {
-        predTableBody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Không có khung nào đạt ngưỡng Confidence hiện tại.</td></tr>`;
-      } else {
-        predTableBody.innerHTML = filtered
-          .map(
-            (p, i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${p.class || "object"}</td>
-            <td>${((p.confidence ?? 0) * 100).toFixed(1)}%</td>
-            <td>(${Math.round(p.x)}, ${Math.round(p.y)}, ${Math.round(p.width)}×${Math.round(p.height)})</td>
-          </tr>`
-          )
-          .join("");
-      }
-    }
-
-    detectBtn.addEventListener("click", async () => {
-      if (!compressedDataUrl) return;
       detectBtn.disabled = true;
-      statusText.textContent = "Đang gửi ảnh tới /api/detect và nhận diện...";
+      statusText.className = 'status-text';
+      statusText.textContent = 'Đang gửi ảnh và nhận diện...';
 
       try {
-        const base64Only = compressedDataUrl.split(",")[1];
-        const res = await fetch("/api/detect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+        const dataUrl = previewImg.src;
+        const base64Pure = typeof dataUrl === 'string' && dataUrl.includes(',')
+          ? dataUrl.split(',')[1]
+          : dataUrl;
+
+        const confVal = Number(confRange.value);
+        const res = await fetch('/api/detect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            image: base64Only,
-            confidence: Number(confSlider.value)
+            image: dataUrl,
+            imageBase64: base64Pure,
+            confidence: confVal,
+            conf: confVal
           })
         });
 
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || `Lỗi HTTP ${res.status}`);
+        if (!res.ok || data.error) {
+          throw new Error(data.error || 'Lỗi phản hồi từ máy chủ');
         }
 
-        lastPredictions = Array.isArray(data.predictions) ? data.predictions : [];
-        renderDetections(lastPredictions);
-        statusText.textContent = `Hoàn tất! Phát hiện ${getFilteredPredictions().length} đối tượng (ngưỡng ${Number(confSlider.value).toFixed(2)}).`;
+        const preds = Array.isArray(data.predictions)
+          ? data.predictions
+          : (Array.isArray(data.outputs) ? data.outputs : []);
+
+        applyCountsAndAutoFillChapman(preds, data.image);
+        statusText.className = 'status-text';
+        statusText.textContent = `Hoàn tất! Phát hiện ${preds.length} đối tượng (ngưỡng ${confVal.toFixed(2)}).`;
       } catch (err) {
-        statusText.textContent = `Lỗi nhận diện: ${err.message}`;
+        statusText.className = 'status-text error-text';
+        statusText.textContent = 'Lỗi nhận diện: ' + (err && err.message ? err.message : 'Không xác định');
       } finally {
         detectBtn.disabled = false;
       }
     });
 
-    minusBtn.addEventListener("click", () => {
-      finalCount = Math.max(0, finalCount - 1);
-      finalCountEl.textContent = finalCount;
+    minusBtn.addEventListener('click', () => {
+      confirmedCount = Math.max(0, confirmedCount - 1);
+      confirmedCountVal.textContent = String(confirmedCount);
+      inputN.value = String(confirmedCount);
     });
 
-    plusBtn.addEventListener("click", () => {
-      finalCount += 1;
-      finalCountEl.textContent = finalCount;
+    plusBtn.addEventListener('click', () => {
+      confirmedCount += 1;
+      confirmedCountVal.textContent = String(confirmedCount);
+      inputN.value = String(confirmedCount);
     });
 
-    addSampleBtn.addEventListener("click", () => {
-      if (repeatedSamples.length >= 5) {
-        statusText.textContent = "Đã đủ k = 5 mẫu lặp. Bấm 'Xóa mẫu' nếu muốn làm lượt mới.";
+    saveSampleBtn.addEventListener('click', () => {
+      if (savedSamples.length >= 5) {
+        statusText.className = 'status-text error-text';
+        statusText.textContent = 'Đã đủ k = 5 mẫu lặp. Bấm Xóa mẫu nếu muốn ghi lại từ đầu.';
         return;
       }
-      repeatedSamples.push(finalCount);
-      updateRepeatedSamplesUI();
+      savedSamples.push(confirmedCount);
+      renderSavedSamples();
     });
 
-    clearSamplesBtn.addEventListener("click", () => {
-      repeatedSamples = [];
-      updateRepeatedSamplesUI();
+    clearSampleBtn.addEventListener('click', () => {
+      savedSamples = [];
+      renderSavedSamples();
     });
 
-    function updateRepeatedSamplesUI() {
-      kCountEl.textContent = repeatedSamples.length;
-      if (!repeatedSamples.length) {
-        sampleListText.textContent = "Chưa có";
-        repeatStatsEl.textContent = "";
-        return;
-      }
-      sampleListText.textContent = repeatedSamples.join(" ; ");
-      const k = repeatedSamples.length;
-      const mean = repeatedSamples.reduce((a, b) => a + b, 0) / k;
-      if (k > 1) {
-        const variance = repeatedSamples.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (k - 1);
-        const sd = Math.sqrt(variance);
-        const se = sd / Math.sqrt(k);
-        repeatStatsEl.textContent = `Trung bình: ${mean.toFixed(2)} | Độ lệch chuẩn (s): ${sd.toFixed(2)} | Sai số chuẩn (SE): ${se.toFixed(2)}`;
-      } else {
-        repeatStatsEl.textContent = `Trung bình: ${mean.toFixed(2)} (cần ≥ 2 mẫu để tính s và SE)`;
-      }
-    }
+    calcBtn.addEventListener('click', calculateChapman);
 
-    useFinalAsNBtn.addEventListener("click", () => {
-      nInput.value = finalCount;
-    });
-
-    calcChapmanBtn.addEventListener("click", () => {
-      const M = Number(mInput.value);
-      const n = Number(nInput.value);
-      const m = Number(smallMInput.value);
-
-      if (!Number.isFinite(M) || !Number.isFinite(n) || !Number.isFinite(m) || M <= 0 || n <= 0 || m < 0) {
-        chapmanResult.innerHTML = `<span style="color:var(--danger);">Vui lòng nhập M > 0, n > 0 và m ≥ 0 hợp lệ.</span>`;
-        return;
-      }
-
-      // Ước lượng Chapman: N_hat = ((M + 1)*(n + 1) / (m + 1)) - 1
-      const nHat = ((M + 1) * (n + 1)) / (m + 1) - 1;
-      // Phương sai xấp xỉ Chapman: var(N_hat) = ((M + 1)*(n + 1)*(M - m)*(n - m)) / (((m + 1)^2)*(m + 2))
-      const varHat = ((M + 1) * (n + 1) * (M - m) * (n - m)) / (Math.pow(m + 1, 2) * (m + 2));
-      const seHat = varHat > 0 ? Math.sqrt(varHat) : 0;
-
-      chapmanResult.innerHTML = `
-        <div><strong>Ước lượng quần thể (N̂ Chapman):</strong> ${nHat.toFixed(2)} (làm tròn: <strong>${Math.round(nHat)}</strong>)</div>
-        <div style="margin-top:4px;"><strong>Sai số chuẩn (SE):</strong> ${seHat.toFixed(2)}</div>
-        <div style="margin-top:4px; color:var(--muted); font-size:0.8rem;">Khoảng tin cậy gần đúng (~1.96 × SE): ${Math.max(0, nHat - 1.96 * seHat).toFixed(1)} – ${(nHat + 1.96 * seHat).toFixed(1)}</div>
-      `;
+    window.addEventListener('resize', () => {
+      syncCanvasAndDraw();
     });
   </script>
 </body>
