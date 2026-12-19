@@ -146,7 +146,6 @@
       background-color: #0369a1;
     }
 
-    /* Khung ảnh và canvas khớp kích thước chuẩn, không tràn ngang */
     .stage-wrapper {
       width: 100%;
       max-width: 100%;
@@ -210,9 +209,7 @@
     }
 
     @media (max-width: 560px) {
-      .grid-2 {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      .grid-2,
       .grid-3 {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -330,7 +327,6 @@
       <p>Khung nhìn PVC (35 × 18 × 20 cm) · Bể thử nghiệm (60 × 40 × 40 cm) · Lặp lại k = 5</p>
     </div>
 
-    <!-- 1. Ảnh Nhận Diện & Bounding Box -->
     <div class="card">
       <h2 class="card-title">1. Ảnh Nhận Diện &amp; Bounding Box</h2>
       <div class="controls-row">
@@ -352,7 +348,6 @@
       <div id="statusText" class="status-text">Chọn ảnh mẫu (chụp qua khung PVC) rồi bấm Nhận diện.</div>
     </div>
 
-    <!-- 2. Kết Quả Đếm & Thống Kê -->
     <div class="card">
       <h2 class="card-title">2. Kết Quả Đếm &amp; Thống Kê</h2>
       <div class="grid-2">
@@ -385,7 +380,6 @@
       <div id="repeatChainText" class="repeat-info">Chuỗi mẫu lặp (k = 0/5): Chưa có</div>
     </div>
 
-    <!-- 3. Ước Lượng Chapman & Sai Số Chuẩn -->
     <div class="card">
       <h2 class="card-title">3. Ước Lượng Chapman &amp; Sai Số Chuẩn</h2>
       <div class="grid-3">
@@ -441,6 +435,7 @@
     let currentImageSize = { width: 0, height: 0 };
     let confirmedCount = 0;
     let savedSamples = [];
+    let isDetecting = false;
 
     function normalizeClassName(rawClass) {
       const s = String(rawClass || '').toLowerCase().trim();
@@ -524,13 +519,11 @@
       confirmedCount = total;
       confirmedCountVal.textContent = String(confirmedCount);
 
-      // Tự động điền n và m vào mục 3
       inputN.value = String(total);
       inputm.value = String(vangCount);
 
       syncCanvasAndDraw();
 
-      // Nếu M đã có giá trị hợp lệ thì tự tính luôn
       if (Number(inputM.value) > 0 && total > 0) {
         calculateChapman();
       }
@@ -570,6 +563,28 @@
       repeatChainText.textContent = `Chuỗi mẫu lặp (k = ${savedSamples.length}/5): ${listStr} | TB: ${avg}`;
     }
 
+    function buildCompressedPayload(maxDim = 1280, quality = 0.82) {
+      const natW = previewImg.naturalWidth || currentImageSize.width;
+      const natH = previewImg.naturalHeight || currentImageSize.height;
+      if (!natW || !natH) {
+        throw new Error('Ảnh chưa sẵn sàng, hãy đợi ảnh hiện rõ rồi bấm lại.');
+      }
+
+      const scale = Math.min(1, maxDim / Math.max(natW, natH));
+      const targetW = Math.max(1, Math.round(natW * scale));
+      const targetH = Math.max(1, Math.round(natH * scale));
+
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width = targetW;
+      tmpCanvas.height = targetH;
+      const tmpCtx = tmpCanvas.getContext('2d');
+      tmpCtx.drawImage(previewImg, 0, 0, targetW, targetH);
+
+      const dataUrl = tmpCanvas.toDataURL('image/jpeg', quality);
+      const base64Pure = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      return { dataUrl, base64Pure };
+    }
+
     confRange.addEventListener('input', () => {
       confValue.textContent = Number(confRange.value).toFixed(2);
     });
@@ -597,27 +612,30 @@
     });
 
     detectBtn.addEventListener('click', async () => {
+      if (isDetecting) return;
       const file = fileInput.files && fileInput.files[0];
-      if (!file) {
+      if (!file || !previewImg.src || previewImg.style.display === 'none') {
         statusText.className = 'status-text error-text';
         statusText.textContent = 'Vui lòng chọn ảnh trước khi bấm Nhận diện.';
         return;
       }
 
+      isDetecting = true;
       detectBtn.disabled = true;
       statusText.className = 'status-text';
       statusText.textContent = 'Đang gửi ảnh và nhận diện...';
 
-      try {
-        const dataUrl = previewImg.src;
-        const base64Pure = typeof dataUrl === 'string' && dataUrl.includes(',')
-          ? dataUrl.split(',')[1]
-          : dataUrl;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
 
+      try {
+        const { dataUrl, base64Pure } = buildCompressedPayload(1280, 0.82);
         const confVal = Number(confRange.value);
+
         const res = await fetch('/api/detect', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             image: dataUrl,
             imageBase64: base64Pure,
@@ -626,9 +644,16 @@
           })
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_) {
+          throw new Error(`Phản hồi không phải JSON (HTTP ${res.status})`);
+        }
+
         if (!res.ok || data.error) {
-          throw new Error(data.error || 'Lỗi phản hồi từ máy chủ');
+          throw new Error(data.error || `Lỗi máy chủ (HTTP ${res.status})`);
         }
 
         const preds = Array.isArray(data.predictions)
@@ -639,9 +664,14 @@
         statusText.className = 'status-text';
         statusText.textContent = `Hoàn tất! Phát hiện ${preds.length} đối tượng (ngưỡng ${confVal.toFixed(2)}).`;
       } catch (err) {
+        const msg = err && err.name === 'AbortError'
+          ? 'Quá thời gian chờ (25s) khi gọi /api/detect. Kiểm tra lại mạng hoặc Roboflow.'
+          : (err && err.message ? err.message : 'Không xác định');
         statusText.className = 'status-text error-text';
-        statusText.textContent = 'Lỗi nhận diện: ' + (err && err.message ? err.message : 'Không xác định');
+        statusText.textContent = 'Lỗi nhận diện: ' + msg;
       } finally {
+        clearTimeout(timeoutId);
+        isDetecting = false;
         detectBtn.disabled = false;
       }
     });
