@@ -15,12 +15,33 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { imageBase64, confidence = 40 } = req.body || {};
-    if (!imageBase64 || typeof imageBase64 !== "string") {
-      return res.status(400).json({ error: "Thiếu dữ liệu ảnh hợp lệ." });
+    const body = req.body || {};
+    const rawInput =
+      body.imageBase64 ?? body.image ?? body.base64 ?? body.file ?? "";
+
+    if (typeof rawInput !== "string" || !rawInput.trim()) {
+      return res.status(400).json({
+        error: "Thiếu dữ liệu ảnh hợp lệ.",
+        receivedKeys: Object.keys(body),
+      });
     }
 
-    const confValue = Math.max(5, Math.min(95, Number(confidence) || 40));
+    // Loại bỏ tiền tố data:image/...;base64, nếu có
+    const cleanBase64 = rawInput
+      .trim()
+      .replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
+
+    if (!cleanBase64) {
+      return res.status(400).json({ error: "Chuỗi base64 ảnh bị rỗng." });
+    }
+
+    // Nếu gửi dạng 0.35 thì đổi sang 35; nếu đã là 35 thì giữ nguyên
+    let rawConf = Number(body.confidence ?? 40);
+    if (!Number.isNaN(rawConf) && rawConf > 0 && rawConf <= 1) {
+      rawConf = rawConf * 100;
+    }
+    const confValue = Math.max(5, Math.min(95, Number(rawConf) || 40));
+
     const roboflowUrl = `https://detect.roboflow.com/${modelId}?api_key=${encodeURIComponent(
       apiKey
     )}&confidence=${confValue}`;
@@ -28,7 +49,7 @@ export default async function handler(req, res) {
     const rfResponse = await fetch(roboflowUrl, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: imageBase64,
+      body: cleanBase64,
     });
 
     const data = await rfResponse.json();
@@ -48,3 +69,4 @@ export default async function handler(req, res) {
     });
   }
 }
+
