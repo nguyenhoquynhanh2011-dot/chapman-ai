@@ -333,7 +333,7 @@
   <div class="container">
     <div class="header">
       <h1>Chapman AI — Hệ Thống Đếm &amp; Ước Lượng Mẫu</h1>
-      <p>Khung nhìn PVC (35 × 18 × 20 cm) · Bể thử nghiệm (60 × 40 × 40 cm) · Lặp lại k = 5</p>
+      <p>Lặp lại k = 5</p>
     </div>
 
     <div class="card">
@@ -653,10 +653,10 @@
       statusText.textContent = 'Đang gửi ảnh và nhận diện...';
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
 
       try {
-        const { dataUrl, base64Pure } = buildCompressedPayload(1024, 0.72);
+        const { dataUrl, base64Pure } = buildCompressedPayload(800, 0.7);
         const confVal = Number(confRange.value);
 
         const res = await fetch('/api/detect', {
