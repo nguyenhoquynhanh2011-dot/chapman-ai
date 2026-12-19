@@ -98,6 +98,15 @@
       accent-color: #38bdf8;
     }
 
+    .auto-save-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
     .btn {
       border: none;
       border-radius: 7px;
@@ -338,6 +347,12 @@
         </div>
         <button id="detectBtn" class="btn" type="button">Nhận diện</button>
       </div>
+      <div class="controls-row" style="margin-bottom: 8px;">
+        <label class="auto-save-label">
+          <input id="autoSaveToggle" type="checkbox" checked />
+          <span>Tự lưu mẫu lặp sau khi nhận diện (tối đa k = 5)</span>
+        </label>
+      </div>
 
       <div class="stage-wrapper">
         <div id="canvasStage" class="canvas-stage">
@@ -412,6 +427,7 @@
     const confRange = document.getElementById('confRange');
     const confValue = document.getElementById('confValue');
     const detectBtn = document.getElementById('detectBtn');
+    const autoSaveToggle = document.getElementById('autoSaveToggle');
     const previewImg = document.getElementById('previewImg');
     const overlayCanvas = document.getElementById('overlayCanvas');
     const statusText = document.getElementById('statusText');
@@ -494,6 +510,23 @@
       });
     }
 
+    function renderSavedSamples() {
+      if (!savedSamples.length) {
+        repeatChainText.textContent = 'Chuỗi mẫu lặp (k = 0/5): Chưa có';
+        return;
+      }
+      const listStr = savedSamples.map((val, idx) => `#${idx + 1}: ${val}`).join(', ');
+      const avg = (savedSamples.reduce((a, b) => a + b, 0) / savedSamples.length).toFixed(2);
+      repeatChainText.textContent = `Chuỗi mẫu lặp (k = ${savedSamples.length}/5): ${listStr} | TB: ${avg}`;
+    }
+
+    function appendSampleValue(val) {
+      if (savedSamples.length >= 5) return false;
+      savedSamples.push(val);
+      renderSavedSamples();
+      return true;
+    }
+
     function applyCountsAndAutoFillChapman(predictions, apiImageMeta) {
       currentPredictions = Array.isArray(predictions) ? predictions : [];
       if (apiImageMeta && apiImageMeta.width && apiImageMeta.height) {
@@ -524,6 +557,10 @@
 
       syncCanvasAndDraw();
 
+      if (autoSaveToggle.checked) {
+        appendSampleValue(confirmedCount);
+      }
+
       if (Number(inputM.value) > 0 && total > 0) {
         calculateChapman();
       }
@@ -553,17 +590,7 @@
       `;
     }
 
-    function renderSavedSamples() {
-      if (!savedSamples.length) {
-        repeatChainText.textContent = 'Chuỗi mẫu lặp (k = 0/5): Chưa có';
-        return;
-      }
-      const listStr = savedSamples.map((val, idx) => `#${idx + 1}: ${val}`).join(', ');
-      const avg = (savedSamples.reduce((a, b) => a + b, 0) / savedSamples.length).toFixed(2);
-      repeatChainText.textContent = `Chuỗi mẫu lặp (k = ${savedSamples.length}/5): ${listStr} | TB: ${avg}`;
-    }
-
-    function buildCompressedPayload(maxDim = 1280, quality = 0.82) {
+    function buildCompressedPayload(maxDim = 1024, quality = 0.72) {
       const natW = previewImg.naturalWidth || currentImageSize.width;
       const natH = previewImg.naturalHeight || currentImageSize.height;
       if (!natW || !natH) {
@@ -629,7 +656,7 @@
       const timeoutId = setTimeout(() => controller.abort(), 25000);
 
       try {
-        const { dataUrl, base64Pure } = buildCompressedPayload(1280, 0.82);
+        const { dataUrl, base64Pure } = buildCompressedPayload(1024, 0.72);
         const confVal = Number(confRange.value);
 
         const res = await fetch('/api/detect', {
@@ -694,8 +721,7 @@
         statusText.textContent = 'Đã đủ k = 5 mẫu lặp. Bấm Xóa mẫu nếu muốn ghi lại từ đầu.';
         return;
       }
-      savedSamples.push(confirmedCount);
-      renderSavedSamples();
+      appendSampleValue(confirmedCount);
     });
 
     clearSampleBtn.addEventListener('click', () => {
